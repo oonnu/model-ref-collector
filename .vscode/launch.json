@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "참고 사진 수집기 (GUI)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run_gui.py",
+      "console": "internalConsole"
+    }
+  ]
+}

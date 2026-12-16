@@ -21,7 +21,22 @@ Instagram 릴스 등 영상 제작용 캐릭터를 만들 때, 자유 라이선�
 pip install git+https://github.com/oonnu/model-ref-collector
 ```
 
-## 사용법
+## 화면(GUI)으로 쓰기
+
+![GUI](docs/gui.png)
+
+검색어, 시점, 장수, 최소 해상도, 사진 방향, 출처와 API 키, 저장 폴더를 화면에서 고르고 **▶ 수집 시작** 을 누르면 됩니다. 입력값은 다음 실행 때도 그대로 남아 있어요.
+
+**VS Code에서 실행**
+1. 이 저장소를 내려받아(초록색 Code 버튼 → Download ZIP 후 압축 풀기, 또는 `git clone`) VS Code에서 **파일 → 폴더 열기** 로 엽니다.
+2. VS Code가 추천하는 **Python 확장**을 설치합니다.
+3. `run_gui.py` 를 열고 오른쪽 위 **▶(Run Python File)** 을 누르거나, **F5** 를 누르고 "참고 사진 수집기 (GUI)" 를 고릅니다.
+
+설치 없이 바로 뜹니다. pip로 설치했다면 터미널에서 `refcollect gui` 로도 열 수 있어요.
+
+> 맥에서 Homebrew Python을 쓰는데 `No module named '_tkinter'` 가 나오면 `brew install python-tk` 를 실행하세요. 리눅스는 `sudo apt install python3-tk`.
+
+## 명령줄로 쓰기
 
 ```bash
 # 기사 갑옷, 정면/측면/후면/3/4 각 10장
@@ -91,6 +106,7 @@ export PEXELS_API_KEY=...        # Windows PowerShell: $env:PEXELS_API_KEY="..."
   prevents re-downloading the same image (by source id and SHA-256).
 - Filters: `--min-width`, `--min-height`, `--orientation {any,portrait,landscape,square}`, `--dry-run`.
 - No third-party dependencies, Python 3.10+.
+- GUI: `refcollect gui`, or open the repo in VS Code and run `run_gui.py` (F5).
 
 ```bash
 pip install git+https://github.com/oonnu/model-ref-collector

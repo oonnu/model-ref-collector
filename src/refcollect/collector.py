@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import sys
+import threading
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -149,29 +150,40 @@ def _log(msg: str) -> None:
 
 
 def collect(opt: Options, sources: list[Source],
-            fetch: Callable[[str], bytes] = get_bytes) -> Report:
+            fetch: Callable[[str], bytes] = get_bytes,
+            log: Callable[[str], None] = _log,
+            cancel: threading.Event | None = None,
+            progress: Callable[[int, int], None] | None = None) -> Report:
+    """Run a collection. ``log`` receives progress lines, ``cancel`` stops early,
+    ``progress(done, total)`` is called after each view."""
     report = Report()
+    stopped = lambda: cancel is not None and cancel.is_set()  # noqa: E731
     root = Path(opt.out_dir)
     base = root / slugify(opt.query)
     manifest = Manifest(root)
     views = opt.views or [""]
 
-    for view in views:
+    for vi, view in enumerate(views):
+        if stopped():
+            log("\n중지됨 / stopped")
+            break
         phrase = f"{opt.query} {VIEWS.get(view, view)}".strip()
         folder = base / (view or "all")
-        _log(f"\n== {phrase} -> {folder}")
+        log(f"\n== {phrase} -> {folder}")
         saved_here = 0
         quota = opt.per_view
         per_source = max(quota, 10) * 2  # over-fetch to survive filtering / duplicates
 
         candidates: list[ImageResult] = []
         for src in sources:
+            if stopped():
+                break
             try:
                 res = src.search(phrase, per_source)
-                _log(f"  {src.name}: {len(res)} results")
+                log(f"  {src.name}: {len(res)} results")
                 candidates.extend(res)
             except HTTPError as e:
-                _log(f"  {src.name}: error ({e})")
+                log(f"  {src.name}: error ({e})")
 
         # interleave sources so one source doesn't dominate
         by_src: dict[str, list[ImageResult]] = {}
@@ -185,7 +197,7 @@ def collect(opt: Options, sources: list[Source],
 
         credits: list[dict] = []
         for r in mixed:
-            if saved_here >= quota:
+            if saved_here >= quota or stopped():
                 break
             if not passes_filters(r, opt):
                 report.filtered += 1
@@ -194,18 +206,18 @@ def collect(opt: Options, sources: list[Source],
                 report.duplicates += 1
                 continue
             if opt.dry_run:
-                _log(f"  [dry-run] {r.key} {r.width}x{r.height} {r.page_url}")
+                log(f"  [dry-run] {r.key} {r.width}x{r.height} {r.page_url}")
                 saved_here += 1
                 continue
             try:
                 data = fetch(r.download_url)
             except HTTPError as e:
-                _log(f"  ! {r.key}: {e}")
+                log(f"  ! {r.key}: {e}")
                 report.failed += 1
                 continue
             ext = detect_ext(data)
             if not ext:
-                _log(f"  ! {r.key}: not an image, skipped")
+                log(f"  ! {r.key}: not an image, skipped")
                 report.failed += 1
                 continue
             digest = hashlib.sha256(data).hexdigest()
@@ -231,12 +243,14 @@ def collect(opt: Options, sources: list[Source],
                     fetch(r.track_url)
                 except Exception:  # tracking is best-effort
                     pass
-            _log(f"  + {rel}  ({r.license or 'license: see source'})")
+            log(f"  + {rel}  ({r.license or 'license: see source'})")
 
         if credits:
             _write_credits(folder, credits)
         if not opt.dry_run:
             manifest.save()
+        if progress:
+            progress(vi + 1, len(views))
 
     return report
 

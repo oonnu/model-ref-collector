@@ -18,6 +18,9 @@ dev = ["pytest"]
 [project.scripts]
 refcollect = "refcollect.cli:main"
 
+[project.gui-scripts]
+refcollect-gui = "refcollect.gui:main"
+
 [project.urls]
 Homepage = "https://github.com/oonnu/model-ref-collector"
 

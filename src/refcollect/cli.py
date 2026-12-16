@@ -37,6 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("sources", help="show sources and whether API keys are set")
     sub.add_parser("views", help="list available views and presets")
+    sub.add_parser("gui", help="open the desktop window (GUI)")
     return p
 
 
@@ -67,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_sources()
     if args.cmd == "views":
         return cmd_views()
+    if args.cmd == "gui":
+        from .gui import main as gui_main
+        return gui_main()
 
     names = args.sources or DEFAULT_SOURCES
     unknown = [n for n in names if n not in ALL_SOURCES]
