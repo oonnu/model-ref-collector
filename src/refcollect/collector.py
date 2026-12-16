@@ -182,7 +182,7 @@ def collect(opt: Options, sources: list[Source],
                 res = src.search(phrase, per_source)
                 log(f"  {src.name}: {len(res)} results")
                 candidates.extend(res)
-            except HTTPError as e:
+            except (HTTPError, RuntimeError) as e:
                 log(f"  {src.name}: error ({e})")
 
         # interleave sources so one source doesn't dominate
@@ -211,7 +211,7 @@ def collect(opt: Options, sources: list[Source],
                 continue
             try:
                 data = fetch(r.download_url)
-            except HTTPError as e:
+            except Exception as e:  # any site can fail; skip that image
                 log(f"  ! {r.key}: {e}")
                 report.failed += 1
                 continue

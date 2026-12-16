@@ -57,3 +57,31 @@ def test_unsplash_track_url_not_saved(monkeypatch):
     r = unsplash.UnsplashSource(api_key="SECRET").search("q", 5)[0]
     assert r.track_url == "https://api/dl?client_id=SECRET"
     assert "SECRET" not in str(r.to_dict())
+
+
+def test_google_serpapi(monkeypatch):
+    from refcollect.sources import google
+    calls = []
+
+    def fake(url, params, **k):
+        calls.append(params)
+        if params["ijn"] > 0:
+            return {"error": "Google hasn't returned any results for this query."}
+        return {"images_results": [
+            {"position": 1, "related_content_id": "abc", "original": "https://s/1.jpg",
+             "original_width": 1600, "original_height": 2400, "title": "T", "link": "https://s/p",
+             "source": "site.com"},
+            {"position": 2, "original": "https://s/2.jpg", "is_product": True}]}
+
+    monkeypatch.setattr(google, "get_json", fake)
+    res = google.GoogleSource(api_key="k").search("q", 5)
+    assert len(res) == 1 and res[0].download_url == "https://s/1.jpg"
+    assert res[0].license.startswith("Unknown") and calls[0]["engine"] == "google_images"
+
+
+def test_google_error_raises(monkeypatch):
+    import pytest
+    from refcollect.sources import google
+    monkeypatch.setattr(google, "get_json", lambda *a, **k: {"error": "Invalid API key."})
+    with pytest.raises(RuntimeError):
+        google.GoogleSource(api_key="bad").search("q", 5)

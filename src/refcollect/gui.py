@@ -173,6 +173,9 @@ class App(ttk.Frame):
             link = ttk.Label(box, text="무료 발급", foreground="#06c", cursor="hand2")
             link.grid(row=i, column=3, sticky="w", padx=6)
             link.bind("<Button-1>", lambda _e, u=cls.signup_url: _open_url(u))
+            if cls.note:
+                ttk.Label(box, text=cls.note, foreground="#b60").grid(row=i, column=4,
+                                                                     sticky="w")
         self.save_keys = tk.BooleanVar(value=self.cfg.get("save_keys", True))
         ttk.Checkbutton(box, text="API 키를 이 컴퓨터에 저장 (다음에 다시 입력 안 해도 됨)",
                         variable=self.save_keys).grid(row=len(ALL_SOURCES), column=0,

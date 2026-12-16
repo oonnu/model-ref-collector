@@ -92,7 +92,7 @@ def test_dry_run_writes_nothing(tmp_path):
 
 
 def test_keyless_sources_available(monkeypatch):
-    for k in ("PEXELS_API_KEY", "UNSPLASH_ACCESS_KEY", "PIXABAY_API_KEY"):
+    for k in ("PEXELS_API_KEY", "UNSPLASH_ACCESS_KEY", "PIXABAY_API_KEY", "SERPAPI_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     avail = {n for n, c in ALL_SOURCES.items() if c().available}
     assert avail == {"openverse", "wikimedia"}

@@ -8,7 +8,7 @@ from . import __version__
 from .collector import PRESETS, VIEWS, Options, collect, expand_views
 from .sources import ALL_SOURCES
 
-DEFAULT_SOURCES = ["openverse", "wikimedia", "pexels", "unsplash", "pixabay"]
+DEFAULT_SOURCES = ["openverse", "wikimedia", "pexels", "unsplash", "pixabay", "google"]
 
 
 def build_parser() -> argparse.ArgumentParser:

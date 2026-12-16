@@ -76,6 +76,10 @@ Openverse와 Wikimedia는 키 없이 바로 됩니다. 사진 품질과 양을 �
 | Pexels | `PEXELS_API_KEY` | https://www.pexels.com/api/ |
 | Unsplash | `UNSPLASH_ACCESS_KEY` | https://unsplash.com/developers |
 | Pixabay | `PIXABAY_API_KEY` | https://pixabay.com/api/docs/ |
+| Google 이미지 (SerpApi 경유) | `SERPAPI_API_KEY` | https://serpapi.com/users/sign_up (무료 월 250회 검색) |
+
+> **Google 이미지 주의**: Google 공식 Custom Search API는 신규 가입이 막혔고 2027-01-01에 종료돼서, 구글 이미지 검색 결과는 SerpApi를 통해 받습니다.
+> 구글에서 나온 사진은 **저작권을 알 수 없으므로 모델링 참고용으로만** 쓰고, 영상에 그대로 넣거나 재배포하지 마세요. `CREDITS.md` 에 원본 페이지 주소가 기록됩니다.
 
 ```bash
 export PEXELS_API_KEY=...        # Windows PowerShell: $env:PEXELS_API_KEY="..."
@@ -87,9 +91,9 @@ export PEXELS_API_KEY=...        # Windows PowerShell: $env:PEXELS_API_KEY="..."
 - 의상/소품은 `closeup`, 몸 비율은 `pose` 시점이 유용합니다
 - 결과가 적으면 `--min-width` 를 낮추거나 출처를 늘려 보세요
 
-## 왜 Instagram / Pinterest / Google 이미지는 안 긁나요?
+## 왜 Instagram / Pinterest 는 없나요?
 
-그 서비스들은 약관상 자동 수집(스크래핑)을 금지하고, 이미지마다 저작권자가 따로 있어 재사용 조건을 알 수 없습니다.
+그 서비스들은 약관상 자동 수집(스크래핑)을 금지하고 쓸 만한 공개 API가 없으며, 이미지마다 저작권자가 따로 있어 재사용 조건을 알 수 없습니다.
 이 도구는 **공식 API가 있고 재사용 라이선스가 명확한 출처만** 사용하므로 계정 차단 걱정이 없고, 모델링 참고용으로 안심하고 쓸 수 있습니다.
 라이선스 조건(예: CC BY의 출처 표기)은 `CREDITS.md` 를 참고하세요. 참고 자료로만 쓰더라도 사진 자체를 영상에 그대로 넣을 때는 해당 라이선스를 지켜야 합니다.
 
@@ -101,7 +105,9 @@ export PEXELS_API_KEY=...        # Windows PowerShell: $env:PEXELS_API_KEY="..."
 (front / side / back / three-quarter / top / close-up / pose), with deduplication and per-image attribution.
 
 - Sources: **Openverse** and **Wikimedia Commons** (no key), **Pexels**, **Unsplash**, **Pixabay** (free API keys via
-  `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`, `PIXABAY_API_KEY`; skipped when unset).
+  `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`, `PIXABAY_API_KEY`; skipped when unset), and **Google Images** via SerpApi
+  (`SERPAPI_API_KEY`, free 250 searches/month; Google's own Custom Search JSON API is closed to new users and ends
+  2027-01-01). Google results have unknown licenses: private reference only.
 - Output: `references/<query>/<view>/` with images, `CREDITS.md` and `metadata.jsonl`; a root `manifest.json`
   prevents re-downloading the same image (by source id and SHA-256).
 - Filters: `--min-width`, `--min-height`, `--orientation {any,portrait,landscape,square}`, `--dry-run`.
@@ -113,8 +119,7 @@ pip install git+https://github.com/oonnu/model-ref-collector
 refcollect search "knight armor" --views turnaround -n 10 --min-width 1200
 ```
 
-It deliberately does not scrape Instagram, Pinterest or Google Images: their terms forbid it and the
-licensing of those images is unknown. Respect each image's license (see `CREDITS.md`).
+It does not scrape Instagram, Pinterest or Google HTML directly: their terms forbid it. Respect each image's license (see `CREDITS.md`).
 
 ### Development
 
