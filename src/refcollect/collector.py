@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable
 
-from .http import HTTPError, get_bytes
+from .http import get_bytes
 from .models import ImageResult
 from .sources.base import Source
 
@@ -182,8 +182,8 @@ def collect(opt: Options, sources: list[Source],
                 res = src.search(phrase, per_source)
                 log(f"  {src.name}: {len(res)} results")
                 candidates.extend(res)
-            except (HTTPError, RuntimeError) as e:
-                log(f"  {src.name}: error ({e})")
+            except Exception as e:  # one broken source must not stop the whole run
+                log(f"  {src.name}: 오류/error ({type(e).__name__}: {e})")
 
         # interleave sources so one source doesn't dominate
         by_src: dict[str, list[ImageResult]] = {}

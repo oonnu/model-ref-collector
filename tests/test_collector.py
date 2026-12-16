@@ -102,3 +102,23 @@ def test_cli_lists(capsys):
     assert main(["views"]) == 0
     assert "turnaround" in capsys.readouterr().out
     assert main(["sources"]) == 0
+
+
+def test_broken_source_does_not_stop_run(tmp_path):
+    class Broken(Source):
+        name = "broken"
+
+        def search(self, q, limit):
+            raise ValueError("unknown url type: 'abc?engine=x'")
+
+    good = FakeSource([img(1)])
+    lines = []
+    rep = collect(Options(query="q", out_dir=tmp_path), [Broken(), good],
+                  fetch=lambda u: JPG, log=lines.append)
+    assert rep.downloaded == 1
+    assert any("broken" in l and "ValueError" in l for l in lines)
+
+
+def test_google_endpoint_is_serpapi():
+    from refcollect.sources import google
+    assert google.API == "https://serpapi.com/search.json"

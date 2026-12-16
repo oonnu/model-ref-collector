@@ -85,3 +85,21 @@ def test_google_error_raises(monkeypatch):
     monkeypatch.setattr(google, "get_json", lambda *a, **k: {"error": "Invalid API key."})
     with pytest.raises(RuntimeError):
         google.GoogleSource(api_key="bad").search("q", 5)
+
+
+def test_google_request_url(monkeypatch):
+    import io
+    import json as _json
+    import urllib.request
+
+    from refcollect.sources import google
+    seen = []
+
+    def fake_urlopen(req, timeout=0):
+        seen.append(req.full_url)
+        return io.BytesIO(_json.dumps({"images_results": []}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    google.GoogleSource(api_key="KEY123").search("PS2 game character", 5)
+    assert seen[0].startswith("https://serpapi.com/search.json?engine=google_images&q=PS2")
+    assert seen[0].endswith("api_key=KEY123")
