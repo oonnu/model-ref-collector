@@ -1,0 +1,112 @@
+# model-ref-collector (`refcollect`)
+
+3D 캐릭터 모델링용 **참고 사진(레퍼런스)** 을 키워드와 시점(정면/측면/후면…)별로 모아 주는 오픈소스 CLI 도구입니다.
+Instagram 릴스 등 영상 제작용 캐릭터를 만들 때, 자유 라이선스 사진만 골라 폴더별로 정리하고 출처·라이선스를 자동 기록합니다.
+
+*English below.*
+
+## 특징
+
+- **시점별 수집**: `front` `side` `back` `three-quarter` `top` `closeup` `pose`, 프리셋 `turnaround`(정면+측면+후면+3/4)
+  한국어 별칭도 됩니다: `정면` `측면` `후면` `반측면` `포즈` `클로즈업`
+- **여러 출처 동시 검색**: Openverse, Wikimedia Commons (키 불필요) + Pexels, Unsplash, Pixabay (무료 API 키)
+- **중복 제거**: 같은 이미지(바이트 해시 기준)나 이미 받은 이미지는 다시 받지 않음. 여러 번 실행해도 안전
+- **출처/라이선스 자동 기록**: 폴더마다 `CREDITS.md` 와 `metadata.jsonl`
+- **필터**: 최소 해상도(`--min-width`, `--min-height`), 방향(`--orientation portrait`)
+- 외부 패키지 의존성 없음 (Python 3.10+ 표준 라이브러리만 사용)
+
+## 설치
+
+```bash
+pip install git+https://github.com/oonnu/model-ref-collector
+```
+
+## 사용법
+
+```bash
+# 기사 갑옷, 정면/측면/후면/3/4 각 10장
+refcollect search "knight armor" --views turnaround
+
+# 세로 사진, 가로 1500px 이상, 시점당 20장
+refcollect search "female dancer" -v 정면 측면 후면 -n 20 --min-width 1500 --orientation portrait
+
+# 특정 출처만, 받기 전에 목록만 확인
+refcollect search "sneakers" -v side closeup -s openverse pexels --dry-run
+
+refcollect sources   # 출처별 사용 가능 여부(API 키 설정 상태)
+refcollect views     # 시점/프리셋 목록
+```
+
+결과 폴더 구조:
+
+```
+references/
+├── manifest.json            # 중복 방지용 기록 (지우면 처음부터 다시 받음)
+└── knight-armor/
+    ├── front/
+    │   ├── openverse_xxxx.jpg
+    │   ├── wikimedia_1234.jpg
+    │   ├── CREDITS.md       # 파일별 작가/라이선스/원본 링크
+    │   └── metadata.jsonl
+    ├── side/
+    └── back/
+```
+
+### API 키 (선택)
+
+Openverse와 Wikimedia는 키 없이 바로 됩니다. 사진 품질과 양을 늘리려면 무료 키를 발급받아 환경 변수로 넣으세요. 키가 없는 출처는 자동으로 건너뜁니다.
+
+| 출처 | 환경 변수 | 발급 |
+|---|---|---|
+| Pexels | `PEXELS_API_KEY` | https://www.pexels.com/api/ |
+| Unsplash | `UNSPLASH_ACCESS_KEY` | https://unsplash.com/developers |
+| Pixabay | `PIXABAY_API_KEY` | https://pixabay.com/api/docs/ |
+
+```bash
+export PEXELS_API_KEY=...        # Windows PowerShell: $env:PEXELS_API_KEY="..."
+```
+
+### 검색 팁
+
+- 영어 키워드가 결과가 훨씬 많습니다: `"man running"`, `"woman portrait"`, `"medieval armor"`, `"hand pose"`
+- 의상/소품은 `closeup`, 몸 비율은 `pose` 시점이 유용합니다
+- 결과가 적으면 `--min-width` 를 낮추거나 출처를 늘려 보세요
+
+## 왜 Instagram / Pinterest / Google 이미지는 안 긁나요?
+
+그 서비스들은 약관상 자동 수집(스크래핑)을 금지하고, 이미지마다 저작권자가 따로 있어 재사용 조건을 알 수 없습니다.
+이 도구는 **공식 API가 있고 재사용 라이선스가 명확한 출처만** 사용하므로 계정 차단 걱정이 없고, 모델링 참고용으로 안심하고 쓸 수 있습니다.
+라이선스 조건(예: CC BY의 출처 표기)은 `CREDITS.md` 를 참고하세요. 참고 자료로만 쓰더라도 사진 자체를 영상에 그대로 넣을 때는 해당 라이선스를 지켜야 합니다.
+
+---
+
+## English
+
+`refcollect` collects openly-licensed reference photos for 3D character modeling, organized by view
+(front / side / back / three-quarter / top / close-up / pose), with deduplication and per-image attribution.
+
+- Sources: **Openverse** and **Wikimedia Commons** (no key), **Pexels**, **Unsplash**, **Pixabay** (free API keys via
+  `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`, `PIXABAY_API_KEY`; skipped when unset).
+- Output: `references/<query>/<view>/` with images, `CREDITS.md` and `metadata.jsonl`; a root `manifest.json`
+  prevents re-downloading the same image (by source id and SHA-256).
+- Filters: `--min-width`, `--min-height`, `--orientation {any,portrait,landscape,square}`, `--dry-run`.
+- No third-party dependencies, Python 3.10+.
+
+```bash
+pip install git+https://github.com/oonnu/model-ref-collector
+refcollect search "knight armor" --views turnaround -n 10 --min-width 1200
+```
+
+It deliberately does not scrape Instagram, Pinterest or Google Images: their terms forbid it and the
+licensing of those images is unknown. Respect each image's license (see `CREDITS.md`).
+
+### Development
+
+```bash
+pip install -e . pytest
+pytest
+```
+
+## License
+
+MIT

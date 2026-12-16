@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-ref-collector"
+version = "0.1.0"
+description = "Collect openly-licensed reference photos for 3D character modeling"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["3d", "modeling", "reference", "blender", "character", "photos"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+refcollect = "refcollect.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/oonnu/model-ref-collector"
+
+[tool.setuptools.packages.find]
+where = ["src"]
